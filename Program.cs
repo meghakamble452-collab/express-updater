@@ -172,6 +172,16 @@ namespace Updater
         private float _shown;                       // eased percentage for smooth bar movement
         private readonly Timer _anim = new Timer();
         private readonly int _t0 = Environment.TickCount;
+        private static Image Logo;
+        static UpdateForm()
+        {
+            try
+            {
+                using (Stream s = typeof(UpdateForm).Assembly.GetManifestResourceStream("logo.png"))
+                    if (s != null) using (Image t = Image.FromStream(s)) Logo = new Bitmap(t);
+            }
+            catch { }
+        }
 
         public UpdateForm()
         {
@@ -289,11 +299,18 @@ namespace Updater
             Fill(g, new RectangleF(badge.X, badge.Y + 2, badge.Width, badge.Height), 11, Color.FromArgb(60, 120, 40, 0), Color.Empty);
             Fill(g, badge, 11, Color.White, Color.Empty);
             Rectangle inner = Rectangle.Inflate(badge, -5, -5);
-            using (GraphicsPath ip = Round(inner, 8))
-            using (LinearGradientBrush ib = new LinearGradientBrush(inner, Color.FromArgb(132, 204, 22), Color.FromArgb(77, 160, 30), 90f))
-                g.FillPath(ib, ip);
-            TextRenderer.DrawText(g, "E", _fBadge, inner, C_NAVY,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            if (Logo != null)
+            {
+                g.DrawImage(Logo, inner);
+            }
+            else
+            {
+                using (GraphicsPath ip = Round(inner, 8))
+                using (LinearGradientBrush ib = new LinearGradientBrush(inner, Color.FromArgb(132, 204, 22), Color.FromArgb(77, 160, 30), 90f))
+                    g.FillPath(ib, ip);
+                TextRenderer.DrawText(g, "E", _fBadge, inner, C_NAVY,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
 
             int tx = badge.Right + 14;
             TextRenderer.DrawText(g, "Express Update", _fTitle, new Point(tx, badge.Y - 1), Color.White, TextFormatFlags.NoPadding);
