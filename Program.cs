@@ -200,6 +200,7 @@ namespace Updater
         }
 
         // Finds the logo's background colour and its visible mark (pixels that differ from the background).
+        //chaged icon to latest
         private static void AnalyseLogo(Bitmap b)
         {
             if (b == null || b.Width < 4 || b.Height < 4) return;
